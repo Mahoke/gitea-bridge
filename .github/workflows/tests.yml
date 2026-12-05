@@ -1,0 +1,40 @@
+name: Tests and code quality
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.3', '8.4', '8.5', '8.6']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: ${{ matrix.php == '8.5' && 'xdebug' || 'none' }}
+          tools: composer:v2
+      # Test against the current client source independently of Packagist releases.
+      - name: Check out the API client
+        uses: actions/checkout@v6
+        with:
+          repository: Mahoke/php-gitea-api
+          ref: main
+          path: .ci/php-gitea-api
+          persist-credentials: false
+      - name: Configure the local test dependency
+        run: composer config repositories.client '{"type":"path","url":".ci/php-gitea-api","options":{"versions":{"mahoke/php-gitea-api":"0.1.0"}}}'
+      - run: composer validate --strict
+      - run: composer update --no-interaction --prefer-dist
+      - name: Run PHPUnit
+        if: matrix.php != '8.5'
+        run: composer test
+      - name: Run PHPUnit and enforce 100% coverage
+        if: matrix.php == '8.5'
+        run: composer coverage
+      - name: Check formatting with PHP CS Fixer
+        if: matrix.php == '8.3'
+        run: composer quality
+      - name: Run PHPStan
+        run: composer analyse

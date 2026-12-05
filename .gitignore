@@ -1,0 +1,8 @@
+.claude
+.phpunit.result.cache
+composer.lock
+phpunit.xml
+vendor
+
+.phpunit.cache/
+auth.json

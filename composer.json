@@ -1,0 +1,74 @@
+{
+    "name": "mahoke/laravel-gitea",
+    "description": "A Gitea API client bridge for Laravel 13",
+    "keywords": [
+        "laravel",
+        "gitea",
+        "api"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Mahoke",
+            "homepage": "https://github.com/Mahoke",
+            "role": "Maintainer"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "graham-campbell/manager": "^5.3",
+        "guzzlehttp/guzzle": "^7.9.2",
+        "guzzlehttp/psr7": "^2.7",
+        "illuminate/contracts": "^13.0",
+        "illuminate/support": "^13.0",
+        "mahoke/php-gitea-api": "^0.1"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95.33",
+        "orchestra/testbench": "^11.0",
+        "phpunit/phpunit": "^12.5",
+        "phpstan/phpstan": "^2.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Mahoke\\LaravelGitea\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Mahoke\\LaravelGitea\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "preferred-install": "dist",
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Mahoke\\LaravelGitea\\GiteaServiceProvider"
+            ],
+            "aliases": {
+                "Gitea": "Mahoke\\LaravelGitea\\Facades\\Gitea"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "coverage": [
+            "@putenv XDEBUG_MODE=coverage",
+            "@php -d memory_limit=512M vendor/bin/phpunit --path-coverage --coverage-text --coverage-php .phpunit.cache/coverage.php",
+            "@php tests/check-coverage.php"
+        ],
+        "quality": "@php vendor/bin/php-cs-fixer check --diff",
+        "fix": "@php vendor/bin/php-cs-fixer fix",
+        "analyse": "phpstan analyse --no-progress",
+        "check": [
+            "@test",
+            "@quality",
+            "@analyse"
+        ]
+    }
+}
