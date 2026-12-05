@@ -1,4 +1,4 @@
-# Laravel Gitea
+# Gitea for Laravel
 
 Use the Gitea REST API in Laravel with a facade, dependency injection, and named
 connections for multiple Gitea instances or accounts.
@@ -24,7 +24,7 @@ for compatibility details and resource references.
 Install the package with Composer:
 
 ```sh
-composer require mahoke/laravel-gitea
+composer require mahoke/gitea-bridge
 ```
 
 Laravel package discovery registers the service provider and `Gitea` facade

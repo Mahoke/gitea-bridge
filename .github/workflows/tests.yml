@@ -24,7 +24,7 @@ jobs:
           path: .ci/php-gitea-api
           persist-credentials: false
       - name: Configure the local test dependency
-        run: composer config repositories.client '{"type":"path","url":".ci/php-gitea-api","options":{"versions":{"mahoke/php-gitea-api":"0.1.0"}}}'
+        run: composer config repositories.client '{"type":"path","url":".ci/php-gitea-api","options":{"versions":{"mahoke/php-gitea-api":"1.0.0"}}}'
       - run: composer validate --strict
       - run: composer update --no-interaction --prefer-dist
       - name: Run PHPUnit
