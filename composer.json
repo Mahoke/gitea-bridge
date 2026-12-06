@@ -24,7 +24,7 @@
         "mahoke/php-gitea-api": "^1.0"
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.95.33",
+        "laravel/pint": "^1.32.3",
         "orchestra/testbench": "^11.0",
         "phpunit/phpunit": "^12.5",
         "phpstan/phpstan": "^2.1"
@@ -62,8 +62,8 @@
             "@php -d memory_limit=512M vendor/bin/phpunit --path-coverage --coverage-text --coverage-php .phpunit.cache/coverage.php",
             "@php tests/check-coverage.php"
         ],
-        "quality": "@php vendor/bin/php-cs-fixer check --diff",
-        "fix": "@php vendor/bin/php-cs-fixer fix",
+        "quality": "@php vendor/bin/pint --test",
+        "fix": "@php vendor/bin/pint",
         "analyse": "phpstan analyse --no-progress",
         "check": [
             "@test",

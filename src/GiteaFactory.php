@@ -18,9 +18,7 @@ use Mahoke\LaravelGitea\HttpClient\BuilderFactory;
 
 class GiteaFactory
 {
-    public function __construct(private readonly BuilderFactory $builder)
-    {
-    }
+    public function __construct(private readonly BuilderFactory $builder) {}
 
     /** @param array<array-key, mixed> $config */
     public function make(array $config): Client
@@ -28,7 +26,7 @@ class GiteaFactory
         $config += ['url' => null, 'token' => null];
         $url = $config['url'];
         $url = match (true) {
-            !is_string($url), $url === '' => throw new \InvalidArgumentException('A Gitea connection requires an installation URL.'),
+            ! is_string($url), $url === '' => throw new \InvalidArgumentException('A Gitea connection requires an installation URL.'),
             default => $url,
         };
 
@@ -39,7 +37,7 @@ class GiteaFactory
         if (\in_array($token, [null, ''], true)) {
             return $client;
         }
-        if (!is_string($token)) {
+        if (! is_string($token)) {
             throw new \InvalidArgumentException('A Gitea token must be a string or null.');
         }
 

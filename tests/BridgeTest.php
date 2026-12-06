@@ -16,6 +16,7 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\Response;
+use Http\Client\Common\HttpMethodsClientInterface;
 use Illuminate\Foundation\Application;
 use Mahoke\LaravelGitea\Facades\Gitea;
 use Mahoke\LaravelGitea\GiteaFactory;
@@ -29,6 +30,7 @@ use Psr\Http\Client\ClientInterface;
 final class BridgeTest extends TestCase
 {
     private array $history = [];
+
     private MockHandler $responses;
 
     protected function getPackageProviders($app): array
@@ -40,8 +42,8 @@ final class BridgeTest extends TestCase
     {
         $app['config']->set('gitea.default', 'main');
         $app['config']->set('gitea.connections', [
-            'main' => ['url' => 'https://first.example/git','token' => 'first-fixture-token'],
-            'secondary' => ['url' => 'https://second.example/nested/git','token' => 'second-fixture-token'],
+            'main' => ['url' => 'https://first.example/git', 'token' => 'first-fixture-token'],
+            'secondary' => ['url' => 'https://second.example/nested/git', 'token' => 'second-fixture-token'],
         ]);
         $this->responses = new MockHandler(array_fill(0, 3, $this->response(['id' => 17, 'name' => 'fixture'])));
         $stack = HandlerStack::create($this->responses);
@@ -54,7 +56,7 @@ final class BridgeTest extends TestCase
         return new Response($status, ['Content-Type' => 'application/json'], json_encode($body, JSON_THROW_ON_ERROR));
     }
 
-    public function testContainerResolvesClientManagerAndFactories(): void
+    public function test_container_resolves_client_manager_and_factories(): void
     {
         self::assertInstanceOf(Client::class, $this->app->make(Client::class));
         self::assertSame($this->app->make('gitea'), $this->app->make(GiteaManager::class));
@@ -65,14 +67,14 @@ final class BridgeTest extends TestCase
         self::assertSame($this->app->make(Client::class), Gitea::connection());
     }
 
-    public function testFacadeForwardsDefaultResourceCall(): void
+    public function test_facade_forwards_default_resource_call(): void
     {
-        self::assertSame(['id' => 17,'name' => 'fixture'], Gitea::repositories()->show('owner', 'repo'));
-        self::assertSame('https://first.example/git/api/v1/repos/owner/repo', (string)$this->history[0]['request']->getUri());
+        self::assertSame(['id' => 17, 'name' => 'fixture'], Gitea::repositories()->show('owner', 'repo'));
+        self::assertSame('https://first.example/git/api/v1/repos/owner/repo', (string) $this->history[0]['request']->getUri());
         self::assertSame('token first-fixture-token', $this->history[0]['request']->getHeaderLine('Authorization'));
     }
 
-    public function testFacadeForwardsOtherStandaloneResources(): void
+    public function test_facade_forwards_other_standalone_resources(): void
     {
         $settings = Gitea::settings();
         self::assertInstanceOf(Settings::class, $settings);
@@ -80,17 +82,17 @@ final class BridgeTest extends TestCase
         self::assertSame('/git/api/v1/settings/api', $this->history[0]['request']->getUri()->getPath());
     }
 
-    public function testFactoryResolvesWithDefaultTransportWhenNoneIsBound(): void
+    public function test_factory_resolves_with_default_transport_when_none_is_bound(): void
     {
         $this->app->forgetInstance(ClientInterface::class);
         self::assertFalse($this->app->bound(ClientInterface::class));
 
         $client = $this->app->make(Client::class);
         self::assertSame('https://first.example/git/api/v1', $client->getApiUrl());
-        self::assertInstanceOf(\Http\Client\Common\HttpMethodsClientInterface::class, $client->getHttpClient());
+        self::assertInstanceOf(HttpMethodsClientInterface::class, $client->getHttpClient());
     }
 
-    public function testSwitchingConnectionsKeepsHostsAndCredentialsIsolated(): void
+    public function test_switching_connections_keeps_hosts_and_credentials_isolated(): void
     {
         $manager = $this->app->make(GiteaManager::class);
         $first = $manager->connection('main');
@@ -100,14 +102,14 @@ final class BridgeTest extends TestCase
         $second->repositories()->show('owner', 'repo');
         $first->repositories()->show('owner', 'repo');
         self::assertSame($first, $manager->connection('main'));
-        foreach ([['first.example','first-fixture-token'],['second.example','second-fixture-token'],['first.example','first-fixture-token']] as $index => [$host,$token]) {
+        foreach ([['first.example', 'first-fixture-token'], ['second.example', 'second-fixture-token'], ['first.example', 'first-fixture-token']] as $index => [$host,$token]) {
             self::assertSame($host, $this->history[$index]['request']->getUri()->getHost());
             self::assertSame('token '.$token, $this->history[$index]['request']->getHeaderLine('Authorization'));
         }
         self::assertSame('/nested/git/api/v1/repos/owner/repo', $this->history[1]['request']->getUri()->getPath());
     }
 
-    public function testChangingDefaultUpdatesDependencyInjectionAndFacade(): void
+    public function test_changing_default_updates_dependency_injection_and_facade(): void
     {
         $manager = $this->app->make(GiteaManager::class);
         $original = $this->app->make(Client::class);
@@ -119,7 +121,7 @@ final class BridgeTest extends TestCase
         self::assertSame('second.example', $this->history[0]['request']->getUri()->getHost());
     }
 
-    public function testReconnectUsesUpdatedConfigWithoutMutatingExistingClients(): void
+    public function test_reconnect_uses_updated_config_without_mutating_existing_clients(): void
     {
         $manager = $this->app->make(GiteaManager::class);
         $original = $this->app->make(Client::class);
@@ -150,7 +152,7 @@ final class BridgeTest extends TestCase
         }
     }
 
-    public function testDisconnectEvictsOnlyTheDefaultConnectionAndDefersRebuildingIt(): void
+    public function test_disconnect_evicts_only_the_default_connection_and_defers_rebuilding_it(): void
     {
         $manager = $this->app->make(GiteaManager::class);
         $main = Gitea::connection('main');
@@ -167,7 +169,7 @@ final class BridgeTest extends TestCase
         self::assertSame('https://new-secondary.example/git/api/v1', $replacement->getApiUrl());
     }
 
-    public function testFailedRefreshCanRecoverFromCorrectedConfiguration(): void
+    public function test_failed_refresh_can_recover_from_corrected_configuration(): void
     {
         $manager = $this->app->make(GiteaManager::class);
         $stale = Gitea::connection();
@@ -186,7 +188,7 @@ final class BridgeTest extends TestCase
         self::assertSame('https://corrected.example/git/api/v1', Gitea::connection()->getApiUrl());
     }
 
-    public function testInjectedBuilderFactorySuppliesTheTransportUsedByTheFacade(): void
+    public function test_injected_builder_factory_supplies_the_transport_used_by_the_facade(): void
     {
         $transport = $this->createMock(ClientInterface::class);
         $transport->expects($this->once())->method('sendRequest')->willReturnCallback(function ($request): Response {
@@ -196,7 +198,7 @@ final class BridgeTest extends TestCase
 
             return $this->response(['id' => 42, 'name' => 'custom-transport']);
         });
-        $factory = new HttpFactory();
+        $factory = new HttpFactory;
         $this->app->instance(BuilderFactory::class, new BuilderFactory($transport, $factory, $factory, $factory));
 
         $result = Gitea::connection('secondary')->repositories()->show('owner', 'repo');
@@ -204,7 +206,7 @@ final class BridgeTest extends TestCase
         self::assertSame([], $this->history);
     }
 
-    public function testWorkflowInvestigationKeepsEachJobOutcomeOnTheSelectedConnection(): void
+    public function test_workflow_investigation_keeps_each_job_outcome_on_the_selected_connection(): void
     {
         $jobs = [
             ['id' => 31, 'name' => 'deploy-staging', 'status' => 'completed', 'conclusion' => 'success'],
@@ -246,7 +248,7 @@ final class BridgeTest extends TestCase
     }
 
     #[DataProvider('requestErrors')]
-    public function testFacadePreservesClientErrorsAndOtherConnectionsRemainUsable(int $status, string $exceptionClass): void
+    public function test_facade_preserves_client_errors_and_other_connections_remain_usable(int $status, string $exceptionClass): void
     {
         $this->responses->reset();
         $this->responses->append(
@@ -278,7 +280,7 @@ final class BridgeTest extends TestCase
     }
 
     #[DataProvider('anonymousOptions')]
-    public function testAnonymousConnectionSendsNoAuthorization(array $options): void
+    public function test_anonymous_connection_sends_no_authorization(array $options): void
     {
         $this->app['config']->set('gitea.connections.anonymous', ['url' => 'https://public.example'] + $options);
         Gitea::connection('anonymous')->repositories()->show('owner', 'repo');
@@ -286,7 +288,7 @@ final class BridgeTest extends TestCase
         self::assertSame('', $this->history[0]['request']->getHeaderLine('Authorization'));
     }
 
-    public function testMissingNamedConnectionFailsClearly(): void
+    public function test_missing_named_connection_fails_clearly(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         Gitea::connection('missing');
@@ -303,27 +305,27 @@ final class BridgeTest extends TestCase
     }
 
     #[DataProvider('invalidUrls')]
-    public function testInvalidUrlConfigurationFailsClearly(array $options): void
+    public function test_invalid_url_configuration_fails_clearly(array $options): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('A Gitea connection requires an installation URL.');
         $this->app->make(GiteaFactory::class)->make($options);
     }
 
-    public function testInvalidTokenConfigurationFailsClearly(): void
+    public function test_invalid_token_configuration_fails_clearly(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('A Gitea token must be a string or null.');
         $this->app->make(GiteaFactory::class)->make(['url' => 'https://gitea.example', 'token' => false]);
     }
 
-    public function testConfigCanBePublished(): void
+    public function test_config_can_be_published(): void
     {
         $paths = GiteaServiceProvider::pathsToPublish(GiteaServiceProvider::class, 'gitea-config');
         self::assertContains(config_path('gitea.php'), $paths);
     }
 
-    public function testProviderSkipsPublishingOutsideTheConsole(): void
+    public function test_provider_skips_publishing_outside_the_console(): void
     {
         $app = $this->createMock(Application::class);
         $app->expects($this->once())->method('runningInConsole')->willReturn(false);
@@ -336,7 +338,7 @@ final class BridgeTest extends TestCase
         $provider->boot();
     }
 
-    public function testProviderAdvertisesItsBindings(): void
+    public function test_provider_advertises_its_bindings(): void
     {
         $provider = $this->app->getProvider(GiteaServiceProvider::class);
         self::assertSame(['gitea.httpclientfactory', 'gitea.factory', 'gitea', 'gitea.connection'], $provider->provides());

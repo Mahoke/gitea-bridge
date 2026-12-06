@@ -20,7 +20,7 @@ foreach ($counts as $metric => [$covered, $total]) {
     }
 }
 
-if (!$complete) {
+if (! $complete) {
     fwrite(STDERR, "Bridge coverage requires 100% of lines, branches and paths.\n");
     exit(1);
 }

@@ -10,9 +10,9 @@ use Symfony\Component\Process\Process;
 
 final class ConfigurationTest extends TestCase
 {
-    public function testDiscoveredPackagePublishesAndRetainsConfigurationAcrossCacheChanges(): void
+    public function test_discovered_package_publishes_and_retains_configuration_across_cache_changes(): void
     {
-        $files = new Filesystem();
+        $files = new Filesystem;
         $base = sys_get_temp_dir().DIRECTORY_SEPARATOR.'laravel-gitea-'.bin2hex(random_bytes(8));
         self::assertTrue($files->makeDirectory($base.'/bootstrap/cache', 0700, true));
 
