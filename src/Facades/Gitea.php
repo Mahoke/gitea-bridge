@@ -14,12 +14,14 @@ declare(strict_types=1);
 namespace Mahoke\LaravelGitea\Facades;
 
 use Illuminate\Support\Facades\Facade;
+use Mahoke\LaravelGitea\GiteaManager;
 
 /**
  * @method static \Gitea\Client connection(?string $name = null)
  * @method static \Gitea\Api\Actions actions()
  * @method static \Gitea\Api\Repositories repositories()
- * @see \Mahoke\LaravelGitea\GiteaManager
+ *
+ * @see GiteaManager
  */
 class Gitea extends Facade
 {

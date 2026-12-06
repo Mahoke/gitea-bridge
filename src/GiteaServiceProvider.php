@@ -27,9 +27,10 @@ class GiteaServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/gitea.php', 'gitea');
         $this->app->singleton('gitea.httpclientfactory', function (Container $app): BuilderFactory {
-            $factory = new HttpFactory();
+            $factory = new HttpFactory;
             $transport = $app->bound(ClientInterface::class) ? $app->make(ClientInterface::class)
                 : new GuzzleClient(['connect_timeout' => 10, 'timeout' => 30]);
+
             return new BuilderFactory($transport, $factory, $factory, $factory);
         });
         $this->app->alias('gitea.httpclientfactory', BuilderFactory::class);

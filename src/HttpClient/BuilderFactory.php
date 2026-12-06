@@ -29,10 +29,6 @@ class BuilderFactory
     /**
      * Create a new connection factory instance.
      *
-     * @param \Psr\Http\Client\ClientInterface          $httpClient
-     * @param \Psr\Http\Message\RequestFactoryInterface $requestFactory
-     * @param \Psr\Http\Message\StreamFactoryInterface  $streamFactory
-     * @param \Psr\Http\Message\UriFactoryInterface     $uriFactory
      *
      * @return void
      */
@@ -41,13 +37,10 @@ class BuilderFactory
         private readonly RequestFactoryInterface $requestFactory,
         private readonly StreamFactoryInterface $streamFactory,
         private readonly UriFactoryInterface $uriFactory,
-    ) {
-    }
+    ) {}
 
     /**
      * Return a new http client builder.
-     *
-     * @return \Gitea\HttpClient\Builder
      */
     public function make(): Builder
     {

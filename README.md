@@ -181,7 +181,7 @@ composer validate --strict
 composer check
 ```
 
-The checks run PHPUnit with Orchestra Testbench, PHP CS Fixer, and PHPStan.
+The checks run PHPUnit with Orchestra Testbench, Laravel Pint, and PHPStan.
 Use PHP 8.3–8.5 for the full check and `composer fix` to apply formatting. Tests
 use a mock HTTP transport, so no Gitea instance or token is needed.
 With Xdebug installed, `composer coverage` checks line, branch, and path coverage.

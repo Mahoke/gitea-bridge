@@ -34,7 +34,7 @@ jobs:
       - name: Run PHPUnit and enforce 100% coverage
         if: matrix.php == '8.5'
         run: composer coverage
-      - name: Check formatting with PHP CS Fixer
+      - name: Check formatting with Laravel Pint
         if: matrix.php == '8.3'
         run: composer quality
       - name: Run PHPStan
