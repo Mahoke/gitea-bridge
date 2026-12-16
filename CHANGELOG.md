@@ -1,8 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.2] - 2026-12-16
 
 - Rename the repository and Composer package to `mahoke/laravel-gitea`.
+- Remove the Laravel version from the package description.
+- Use Laravel Pint for formatting and exclude development files from Composer distributions.
+- Configure daily dependency checks and group minor and patch updates.
 
 ## [1.0.0] - 2026-12-06
 
