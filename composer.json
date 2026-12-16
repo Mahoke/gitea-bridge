@@ -1,6 +1,6 @@
 {
     "name": "mahoke/laravel-gitea",
-    "description": "A Gitea API client bridge for Laravel 13",
+    "description": "A Gitea API client bridge for Laravel",
     "keywords": [
         "laravel",
         "gitea",
