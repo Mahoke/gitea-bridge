@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Rename the repository and Composer package to `mahoke/laravel-gitea`.
+
 ## [1.0.0] - 2026-12-06
 
 - First stable release of the Laravel integration.

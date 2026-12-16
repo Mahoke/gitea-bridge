@@ -24,7 +24,7 @@ for compatibility details and resource references.
 Install the package with Composer:
 
 ```sh
-composer require mahoke/gitea-bridge
+composer require mahoke/laravel-gitea
 ```
 
 Laravel package discovery registers the service provider and `Gitea` facade
